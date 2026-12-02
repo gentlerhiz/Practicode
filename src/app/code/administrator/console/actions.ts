@@ -18,7 +18,6 @@ import {
   IdOnly,
   RegistrationEdit,
   SessionRevoke,
-  SettingsEdit,
 } from '@/lib/admin/schemas'
 import type { ActionState } from '@/lib/admin/types'
 import {
@@ -189,13 +188,6 @@ export async function saveCourse(_prev: ActionState, fd: FormData): Promise<Acti
   const parsed = CourseEdit.safeParse(formFields(fd))
   if (!parsed.success) return invalid(parsed.error)
   return done(await write.updateCourse(me, parsed.data))
-}
-
-export async function saveSettings(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const me = await requireAdmin()
-  const parsed = SettingsEdit.safeParse(formFields(fd))
-  if (!parsed.success) return invalid(parsed.error)
-  return done(await write.updateSettings(me, parsed.data))
 }
 
 /* Administrators */

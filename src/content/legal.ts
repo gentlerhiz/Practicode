@@ -94,7 +94,7 @@ export const terms: LegalDoc = {
       list: [
         'Pay online with Paystack, or by bank transfer with your transaction ID or receipt.',
         'Your place is confirmed once we have checked your payment.',
-        'The SIWES and IT discount needs a valid introduction letter from your school. A one-off administrative fee also applies, paid on resumption.',
+        'SIWES and IT students with a valid introduction letter from their school may choose one additional course at no extra tuition when they enrol and pay for a course.',
       ],
     },
     {

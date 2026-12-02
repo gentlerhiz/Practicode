@@ -11,6 +11,7 @@ export type EnrolmentRow = {
   full_name: string
   whatsapp: string
   course: 'fe' | 'da' | 'ux' | 'cs' | 'dm'
+  free_course: 'fe' | 'da' | 'ux' | 'cs' | 'dm' | null
   cohort_id: string | null
   notes: string | null
   siwes: boolean

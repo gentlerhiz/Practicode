@@ -107,6 +107,7 @@ export const EnrolmentEdit = z.object({
   email: Email,
   whatsapp: phone,
   course: z.enum(ENROL_COURSE_IDS, 'Choose a course.'),
+  free_course: z.enum(ENROL_COURSE_IDS).or(z.literal('')).optional().transform((v) => v || null),
   siwes: checkbox,
   matric_number: optText(40),
   level: optText(20),
@@ -117,6 +118,9 @@ export const EnrolmentEdit = z.object({
   paid_amount: optNaira('the amount paid'),
   paid_channel: optText(40),
   notes: optText(4000),
+}).superRefine((v, ctx) => {
+  if (v.free_course && !v.siwes) ctx.addIssue({ code: 'custom', path: ['free_course'], message: 'A free additional course is only available to SIWES and IT students.' })
+  if (v.free_course === v.course) ctx.addIssue({ code: 'custom', path: ['free_course'], message: 'Choose a different additional course.' })
 })
 
 export const EnrolmentQuick = z.object({ id: Uuid, to: z.enum(['confirmed', 'paid', 'cancelled']) })
@@ -150,21 +154,6 @@ export const CourseEdit = z.object({
   fee: optNaira('the fee'),
   live: checkbox,
   sort: z.coerce.number('Enter a whole number.').int('Enter a whole number.').min(0).max(1000),
-})
-
-export const SettingsEdit = z.object({
-  siwes_discount_percent: z.coerce.number('Enter a whole number from 0 to 100.').int('Enter a whole number from 0 to 100.').min(0, 'Enter 0 to 100.').max(100, 'Enter 0 to 100.'),
-  siwes_admin_fee: z
-    .string()
-    .trim()
-    .transform((v, ctx) => {
-      const kobo = v === '' ? null : v === '0' ? 0 : (nairaToKobo(v) ?? null)
-      if (kobo === null || kobo < 0 || kobo > 2_000_000_000) {
-        ctx.addIssue({ code: 'custom', message: 'Enter the fee in naira, such as 10000, or 0.' })
-        return z.NEVER
-      }
-      return kobo
-    }),
 })
 
 export const AdminAdd = z.object({ email: Email })

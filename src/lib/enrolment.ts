@@ -8,25 +8,14 @@ export const ENROLLABLE = ['fe', 'da', 'ux', 'cs', 'dm'] as const
 export type Enrollable = (typeof ENROLLABLE)[number]
 
 /**
- * Fees and the SIWES terms as the database holds them. The code carries the same values so a failed
- * read never stops a page; the database is the source of truth.
+ * Course fees as the database holds them. The code carries the same values so a failed read never
+ * stops a page; the database is the source of truth.
  */
 export type Pricing = {
   feeKobo: Record<Enrollable, number>
-  siwesPercent: number
-  siwesAdminFeeKobo: number
 }
 export const FALLBACK_PRICING: Pricing = {
   feeKobo: { fe: 120_000 * 100, da: 100_000 * 100, ux: 80_000 * 100, cs: 140_000 * 100, dm: 70_000 * 100 },
-  siwesPercent: 20,
-  siwesAdminFeeKobo: 10_000 * 100,
-}
-
-/** Tuition in kobo: the course fee, less the SIWES discount, rounded to a whole naira. */
-export function tuitionKobo(feeKobo: number, siwes: boolean, percent: number): number {
-  if (!siwes) return feeKobo
-  const discounted = (feeKobo * (100 - percent)) / 100
-  return Math.round(discounted / 100) * 100
 }
 
 export const LEVELS = ['100', '200', '300', '400', '500', 'ND1', 'ND2', 'HND1', 'HND2'] as const
@@ -45,6 +34,7 @@ export const EnrolFields = z
     fullName: z.string({ error: 'Enter your full name as it should appear on your certificate.' }).trim().max(120).min(2, 'Enter your full name as it should appear on your certificate.'),
     whatsapp: phone,
     course: z.enum(ENROLLABLE, 'Choose a programme.'),
+    freeCourse: z.enum(ENROLLABLE).optional(),
     siwes: z.enum(['yes', 'no']).transform((v) => v === 'yes'),
     matric: trimmed(40).optional(),
     level: z.enum(LEVELS).optional().or(z.literal('').transform(() => undefined)),
@@ -55,6 +45,9 @@ export const EnrolFields = z
   .superRefine((v, ctx) => {
     if (v.siwes && !v.matric) ctx.addIssue({ code: 'custom', path: ['matric'], message: 'Enter your matric number.' })
     if (v.siwes && !v.level) ctx.addIssue({ code: 'custom', path: ['level'], message: 'Choose your level.' })
+    if (v.siwes && !v.freeCourse) ctx.addIssue({ code: 'custom', path: ['freeCourse'], message: 'Choose your free additional course.' })
+    if (v.siwes && v.freeCourse === v.course) ctx.addIssue({ code: 'custom', path: ['freeCourse'], message: 'Choose a different course for your free additional course.' })
+    if (!v.siwes && v.freeCourse) ctx.addIssue({ code: 'custom', path: ['freeCourse'], message: 'The free additional course is only available to SIWES and IT students.' })
   })
 export type EnrolInput = z.output<typeof EnrolFields>
 

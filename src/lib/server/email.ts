@@ -3,7 +3,6 @@ import { programmeById, type ProgrammeId } from '@/content/programmes'
 import { naira, type RegisterInput } from '@/lib/enrolment'
 import { button, courseCard, details, esc, h2, layout, note, p, plain, signOff, steps, type Brand } from '@/lib/email/kit'
 import { absoluteUrl, site } from '@/lib/site'
-import { getCatalogue } from './catalogue'
 import { serverEnv } from './env'
 import { signedUpload, type EnrolmentRow } from './supabase'
 
@@ -57,8 +56,10 @@ export async function sendRegistrationEmails(r: RegisterInput & { id?: string },
   const prog = programmeById(r.course as ProgrammeId)
   const first = firstName(r.fullName)
   const attend = r.attendance === 'in_person' ? 'In person in Ibadan' : 'Online'
-  const { pricing } = await getCatalogue()
   const programmeUrl = absoluteUrl(`/programmes/${prog.slug}`)
+  const siwesNote = r.siwes
+    ? note('<strong>SIWES or IT student?</strong> When you enrol, pay for one course and choose an additional course at no extra tuition. Keep your introduction letter ready.')
+    : ''
 
   const html = layout(brand, {
     preheader: `Your place in ${cohortName} is saved. Here’s what happens next.`,
@@ -69,7 +70,7 @@ export async function sendRegistrationEmails(r: RegisterInput & { id?: string },
         `Thank you for choosing PractiCode Academy, and it’s great to have you with us from <strong>${esc(r.city)}</strong>. Your place in <strong>${esc(cohortName)}</strong> is saved. Registration is free, so you haven’t paid anything yet.`,
       ) +
       courseCard({ id: prog.id, title: prog.title, meta: `${prog.meta} · ${attend}`, summary: prog.summary }) +
-      (r.siwes ? note(`<strong>SIWES or IT student?</strong> You’ll get ${pricing.siwesPercent}% off tuition when you enrol. Keep your introduction letter ready.`) : '') +
+      siwesNote +
       h2('What happens next') +
       steps([
         { title: 'We add you to the cohort’s WhatsApp group', html: `Within a few days, on <strong>${esc(r.whatsapp)}</strong>. Updates, dates and class details go there first.` },
@@ -90,7 +91,7 @@ export async function sendRegistrationEmails(r: RegisterInput & { id?: string },
       '',
       `Course: ${prog.title} (${prog.meta})`,
       `How you’ll attend: ${attend}`,
-      r.siwes && `SIWES or IT student: you’ll get ${pricing.siwesPercent}% off tuition when you enrol.`,
+      r.siwes && 'SIWES or IT student: when you enrol, pay for one course and choose an additional course at no extra tuition.',
       '',
       'What happens next',
       `1. We add you to the cohort’s WhatsApp group within a few days, on ${r.whatsapp}.`,
@@ -152,12 +153,11 @@ export async function sendEnrolmentEmails(e: EnrolmentRow, kind: 'paid' | 'trans
   const prog = programmeById(e.course as ProgrammeId)
   const first = firstName(e.full_name)
   const amount = naira(e.paid_amount_kobo ?? e.amount_kobo)
-  const { pricing } = await getCatalogue()
   const programmeUrl = absoluteUrl(`/programmes/${prog.slug}`)
   const paid = kind === 'paid'
-  const siwesNote = e.siwes
-    ? note(`<strong>SIWES or IT student:</strong> your ${pricing.siwesPercent}% discount is applied. A ${naira(pricing.siwesAdminFeeKobo)} administrative fee is due when you resume.`)
-    : ''
+  const freeProg = e.free_course ? programmeById(e.free_course as ProgrammeId) : null
+  const freeCourseLine = freeProg ? `Additional course at no extra tuition: ${freeProg.title} (${freeProg.meta}).` : undefined
+  const siwesNote = freeProg ? note(`<strong>Additional course included:</strong> ${esc(freeProg.title)} at no extra tuition.`) : ''
 
   const html = layout(brand, {
     preheader: paid ? `Payment received. Welcome to ${prog.title}.` : 'We’ve got your transfer details and we’re checking them now.',
@@ -171,6 +171,7 @@ export async function sendEnrolmentEmails(e: EnrolmentRow, kind: 'paid' | 'trans
           : `We’ve received your enrolment for <strong>${esc(prog.title)}</strong> and your bank transfer details. As soon as we’ve matched the transfer to our account, we’ll confirm your place.`,
       ) +
       courseCard({ id: prog.id, title: prog.title, meta: prog.meta, summary: prog.summary }) +
+      (freeProg ? courseCard({ id: freeProg.id, title: freeProg.title, meta: `${freeProg.meta} · Included free`, summary: freeProg.summary }) : '') +
       details([
         ['Name on your certificate', esc(e.full_name)],
         [paid ? 'Amount paid' : 'Amount', amount],
@@ -204,7 +205,7 @@ export async function sendEnrolmentEmails(e: EnrolmentRow, kind: 'paid' | 'trans
       `Name on your certificate: ${e.full_name}`,
       `${paid ? 'Amount paid' : 'Amount'}: ${amount}`,
       paid ? `Payment reference: ${e.paystack_reference ?? '—'}` : `Transaction ID: ${e.transfer_id || 'Receipt uploaded'}`,
-      e.siwes && `SIWES or IT: ${pricing.siwesPercent}% discount applied; ${naira(pricing.siwesAdminFeeKobo)} administrative fee due when you resume.`,
+      freeCourseLine,
       '',
       paid
         ? `Next: we’ll add you to your class WhatsApp group on ${e.whatsapp} and share your timetable. Bring a laptop if you can.`
@@ -273,7 +274,8 @@ export async function sendPlaceConfirmedEmail(e: EnrolmentRow): Promise<boolean>
   const first = firstName(e.full_name)
   const amount = naira(e.paid_amount_kobo ?? e.amount_kobo)
   const transfer = e.method === 'transfer'
-  const { pricing } = await getCatalogue()
+  const freeProg = e.free_course ? programmeById(e.free_course as ProgrammeId) : null
+  const freeCourseLine = freeProg ? `Additional course at no extra tuition: ${freeProg.title} (${freeProg.meta}).` : undefined
   const programmeUrl = absoluteUrl(`/programmes/${prog.slug}`)
 
   const html = layout(brand, {
@@ -286,14 +288,13 @@ export async function sendPlaceConfirmedEmail(e: EnrolmentRow): Promise<boolean>
         `${transfer ? 'We’ve checked and confirmed your bank transfer' : 'We’ve received your payment'}, so your place on <strong>${esc(prog.title)}</strong> is secured. Welcome to PractiCode Academy. I’m really glad you’re here.`,
       ) +
       courseCard({ id: prog.id, title: prog.title, meta: prog.meta, summary: prog.summary }) +
+      (freeProg ? courseCard({ id: freeProg.id, title: freeProg.title, meta: `${freeProg.meta} · Included free`, summary: freeProg.summary }) : '') +
       details([
         ['Name on your certificate', esc(e.full_name)],
         ['Amount received', amount],
         transfer ? ['Transaction ID', esc(e.transfer_id || 'Receipt uploaded')] : ['Reference', esc(e.paystack_reference ?? '—')],
       ]) +
-      (e.siwes
-        ? note(`<strong>SIWES or IT student:</strong> your ${pricing.siwesPercent}% discount is applied. A ${naira(pricing.siwesAdminFeeKobo)} administrative fee is due when you resume.`)
-        : '') +
+      (freeProg ? note(`<strong>Additional course included:</strong> ${esc(freeProg.title)} at no extra tuition.`) : '') +
       h2('What happens next') +
       steps([
         { title: 'You join your class WhatsApp group', html: `We’ll add you on <strong>${esc(e.whatsapp)}</strong> and share your timetable there.` },
@@ -315,7 +316,7 @@ export async function sendPlaceConfirmedEmail(e: EnrolmentRow): Promise<boolean>
       `Name on your certificate: ${e.full_name}`,
       `Amount received: ${amount}`,
       transfer ? `Transaction ID: ${e.transfer_id || 'Receipt uploaded'}` : `Reference: ${e.paystack_reference ?? '—'}`,
-      e.siwes && `SIWES or IT: ${pricing.siwesPercent}% discount applied; ${naira(pricing.siwesAdminFeeKobo)} administrative fee due when you resume.`,
+      freeCourseLine,
       '',
       `Next: we’ll add you to your class WhatsApp group on ${e.whatsapp} and share your timetable. Bring a laptop if you can.`,
       `Your course outline: ${programmeUrl}`,

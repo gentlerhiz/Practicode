@@ -112,6 +112,15 @@ export default async function EnrolmentPage({ params }: PageProps<'/code/adminis
                 options={ENROL_COURSE_IDS.map((id) => [id, courses.find((c) => c.id === id)?.title ?? id] as const)}
               />
               <SelectField
+                name="free_course"
+                label="Additional course (free)"
+                defaultValue={e.free_course ?? ''}
+                options={[
+                  ['', '— None —'] as const,
+                  ...ENROL_COURSE_IDS.filter((id) => id !== e.course).map((id) => [id, courses.find((c) => c.id === id)?.title ?? id] as const),
+                ]}
+              />
+              <SelectField
                 name="cohort_id"
                 label="Cohort"
                 defaultValue={e.cohort_id ?? cohorts.find((c) => c.is_current)?.id}

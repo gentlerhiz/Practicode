@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
-  BadgePercent,
   Braces,
   Calendar,
   ChartPie,
@@ -69,7 +68,7 @@ const tools: { name: string; icon: typeof Code; tone: Tone }[] = [
 const facts: { value: string; label: string; icon: typeof Code; tone: Tone }[] = [
   { value: '2023', label: 'Teaching in Ibadan since', icon: Calendar, tone: 'fe' },
   { value: 'Ibadan + online', label: 'Onsite in Old Bodija or live online', icon: MapPin, tone: 'da' },
-  { value: '200+', label: 'SIWES students hosted', icon: GraduationCap, tone: 'ux' },
+  { value: '500+', label: 'students trained', icon: GraduationCap, tone: 'ux' },
   { value: 'Certificate', label: 'On completion of every programme', icon: Award, tone: 'ai' },
 ]
 
@@ -87,9 +86,9 @@ const logbook = [
 ]
 
 const siwesPoints: { text: string; icon: typeof Code; tone: Tone }[] = [
-  { text: '20% off tuition for SIWES and IT students', icon: BadgePercent, tone: 'da' },
+  { text: 'Pay for one course and get an additional course free', icon: GraduationCap, tone: 'da' },
   { text: 'Your logbook reviewed and signed every week', icon: Stamp, tone: 'fe' },
-  { text: '200+ SIWES students hosted since 2023', icon: Users, tone: 'ux' },
+  { text: '500+ students trained since 2023', icon: Users, tone: 'ux' },
 ]
 
 const floatCard = 'absolute m-0 rounded-[22px] border bg-glass p-3 text-ink backdrop-blur-sm'

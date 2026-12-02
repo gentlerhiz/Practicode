@@ -74,6 +74,7 @@ export async function startPayment(o: {
   callbackUrl: string
   enrolmentId: string
   course: string
+  freeCourse: string | null
 }): Promise<string> {
   const data = await paystack<{ authorization_url: string }>('POST', '/transaction/initialize', {
     email: o.email,
@@ -82,7 +83,7 @@ export async function startPayment(o: {
     reference: o.reference,
     callback_url: o.callbackUrl,
     // Learn's webhook shares this account; it ignores charges without a learner, such as these.
-    metadata: { source: 'academy', enrolment_id: o.enrolmentId, course: o.course },
+    metadata: { source: 'academy', enrolment_id: o.enrolmentId, course: o.course, free_course: o.freeCourse },
   })
   return data.authorization_url
 }

@@ -9,29 +9,21 @@ export type Catalogue = { pricing: Pricing; live: Enrollable[] }
 
 const isEnrollable = (id: string): id is Enrollable => (ENROLLABLE as readonly string[]).includes(id)
 
-/** Reads fees, live courses and SIWES terms from the database. Throws if the read fails. */
+/** Reads course fees and live courses from the database. Throws if the read fails. */
 async function readCatalogue(): Promise<Catalogue> {
   const db = admin()
-  const [courses, settings] = await Promise.all([
-    db.from('academy_courses').select('id, fee_kobo, live').order('sort'),
-    db.from('academy_settings').select('siwes_discount_percent, siwes_admin_fee_kobo').eq('id', 1).maybeSingle(),
-  ])
-  if (courses.error) throw new Error(`academy_courses: ${courses.error.message}`)
-  if (settings.error) throw new Error(`academy_settings: ${settings.error.message}`)
+  const { data: courses, error } = await db.from('academy_courses').select('id, fee_kobo, live').order('sort')
+  if (error) throw new Error(`academy_courses: ${error.message}`)
 
   const feeKobo = { ...FALLBACK_PRICING.feeKobo }
   const live: Enrollable[] = []
-  for (const c of courses.data ?? []) {
+  for (const c of courses ?? []) {
     if (!isEnrollable(c.id)) continue
     if (typeof c.fee_kobo === 'number' && c.fee_kobo > 0) feeKobo[c.id] = c.fee_kobo
     if (c.live) live.push(c.id)
   }
   return {
-    pricing: {
-      feeKobo,
-      siwesPercent: settings.data?.siwes_discount_percent ?? FALLBACK_PRICING.siwesPercent,
-      siwesAdminFeeKobo: settings.data?.siwes_admin_fee_kobo ?? FALLBACK_PRICING.siwesAdminFeeKobo,
-    },
+    pricing: { feeKobo },
     live: live.length ? live : [...ENROLLABLE],
   }
 }

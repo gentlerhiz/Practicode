@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Award,
   BadgeCheck,
-  BadgePercent,
   Calendar,
   Check,
   ClipboardList,
@@ -37,7 +36,7 @@ import { toneBg, toneClass } from '@/lib/tone'
 export const metadata = pageMeta({
   title: 'SIWES and IT Placement in Ibadan for Tech Students',
   description:
-    'Do your SIWES or IT at PractiCode Academy in Old Bodija, Ibadan: three months building real projects in front-end, data analysis, UI/UX, cybersecurity or digital marketing, with 20% off tuition and your logbook signed every week.',
+    'Do your SIWES or IT at PractiCode Academy in Old Bodija, Ibadan: build real projects for three months, pay for one course and choose an additional course free, with your logbook signed every week.',
   path: '/siwes',
 })
 
@@ -51,8 +50,7 @@ const logbook = [
 ]
 
 const expect: Item[] = [
-  { title: '20% off tuition', body: 'SIWES and IT students get 20% off the course fee.', icon: BadgePercent, tone: 'da' },
-  { title: 'Administrative fee', body: 'A one-off fee, paid at registration or on resumption.', icon: Wallet, tone: 'fe' },
+  { title: 'One extra course free', body: 'Pay for one course and choose an additional course at no extra tuition.', icon: GraduationCap, tone: 'da' },
   { title: 'Three months', body: 'Onsite at our centre in Old Bodija, Ibadan.', icon: Calendar, tone: 'ux' },
   { title: 'Weekly logbook signing', body: 'We review your entries and sign them every week.', icon: Stamp, tone: 'ai' },
 ]
@@ -71,7 +69,6 @@ const steps: Item[] = [
   { title: 'Register online', body: 'Fill the form, choose your programme and upload your introduction letter.', icon: ClipboardList, tone: 'fe' },
   { title: 'Pay online', body: 'Pay the SIWES tuition with Paystack, or by bank transfer with your receipt.', icon: Wallet, tone: 'da' },
   { title: 'Resume at the Academy', body: 'Report to our Old Bodija centre on your resumption date, ready to learn.', icon: MapPin, tone: 'ux' },
-  { title: 'Settle the admin fee', body: 'Pay the administrative fee on resumption if you have not already.', icon: IdCard, tone: 'ai' },
   { title: 'Learn and log weekly', body: 'Attend classes, complete exercises and submit your logbook every week.', icon: NotebookPen, tone: 'fe' },
   { title: 'Capstone and certificate', body: 'Finish your capstone project and receive your certificate.', icon: GraduationCap, tone: 'da' },
 ]
@@ -168,8 +165,8 @@ export default function SiwesPage() {
               <div className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-2.5">
                 <Tile icon={Users} tone="ux" size={40} />
                 <div className="flex flex-col">
-                  <span className="font-display text-2xl leading-7 font-extrabold tracking-[-0.03em] text-ink">200+</span>
-                  <span className="text-xs text-ink-muted">SIWES students hosted</span>
+                  <span className="font-display text-2xl leading-7 font-extrabold tracking-[-0.03em] text-ink">500+</span>
+                  <span className="text-xs text-ink-muted">students trained</span>
                 </div>
               </div>
             </div>
@@ -185,7 +182,7 @@ export default function SiwesPage() {
           </h2>
           <p className="text-base leading-[26px] text-ink-muted">You’ll see the exact fees when you register, before you pay anything.</p>
         </div>
-        <ul className="grid grid-cols-1 gap-4 ph:grid-cols-2 tab:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 ph:grid-cols-2 tab:grid-cols-3">
           {expect.map((e) => (
             <li key={e.title} className="flex flex-col gap-2.5 rounded-3xl border border-banner-border p-6 text-white" style={toneBg.banner(e.tone)}>
               <Tile icon={e.icon} size={44} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chargeCovers, EnrolFields, FALLBACK_PRICING, fieldErrors, naira, newReference, RegisterFields, sniffUpload, tuitionKobo } from './enrolment'
+import { chargeCovers, EnrolFields, FALLBACK_PRICING, fieldErrors, naira, newReference, RegisterFields, sniffUpload } from './enrolment'
 
 const base = {
   email: 'ada@example.com',
@@ -11,23 +11,10 @@ const base = {
   confirm: 'on',
 }
 
-describe('tuitionKobo', () => {
-  it('charges the full fee, or takes the SIWES percentage off', () => {
-    expect(tuitionKobo(12_000_000, false, 20)).toBe(12_000_000)
-    expect(tuitionKobo(12_000_000, true, 20)).toBe(9_600_000)
-    expect(naira(tuitionKobo(12_000_000, true, 20))).toBe('₦96,000')
-    expect(naira(tuitionKobo(14_000_000, true, 20))).toBe('₦112,000')
-    expect(naira(tuitionKobo(7_000_000, true, 20))).toBe('₦56,000')
-  })
-  it('rounds to a whole naira and handles 0 and 100 percent', () => {
-    expect(tuitionKobo(1_000_033, true, 33)).toBe(670_000)
-    expect(tuitionKobo(5_000_000, true, 0)).toBe(5_000_000)
-    expect(tuitionKobo(5_000_000, true, 100)).toBe(0)
-  })
+describe('course pricing', () => {
   it('keeps built-in fees equal to the seeded ones', () => {
     expect(FALLBACK_PRICING.feeKobo).toEqual({ fe: 12_000_000, da: 10_000_000, ux: 8_000_000, cs: 14_000_000, dm: 7_000_000 })
-    expect(FALLBACK_PRICING.siwesPercent).toBe(20)
-    expect(FALLBACK_PRICING.siwesAdminFeeKobo).toBe(1_000_000)
+    expect(naira(FALLBACK_PRICING.feeKobo.fe)).toBe('₦120,000')
   })
 })
 
@@ -85,8 +72,14 @@ describe('EnrolFields', () => {
   it('asks SIWES students for their matric number and level', () => {
     const r = EnrolFields.safeParse({ ...base, siwes: 'yes' })
     expect(r.success).toBe(false)
-    if (!r.success) expect(Object.keys(fieldErrors(r.error)).sort()).toEqual(['level', 'matric'])
-    expect(EnrolFields.safeParse({ ...base, siwes: 'yes', matric: '210456', level: '300' }).success).toBe(true)
+    if (!r.success) expect(Object.keys(fieldErrors(r.error)).sort()).toEqual(['freeCourse', 'level', 'matric'])
+    expect(EnrolFields.safeParse({ ...base, siwes: 'yes', matric: '210456', level: '300', freeCourse: 'da' }).success).toBe(true)
+  })
+
+  it('requires a different free course only for SIWES students', () => {
+    const siwes = { ...base, siwes: 'yes', matric: '210456', level: '300', freeCourse: 'da' }
+    expect(EnrolFields.safeParse({ ...siwes, freeCourse: 'fe' }).success).toBe(false)
+    expect(EnrolFields.safeParse({ ...base, freeCourse: 'da' }).success).toBe(false)
   })
 
   it('needs the confirmation tick', () => {

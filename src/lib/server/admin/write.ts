@@ -6,7 +6,6 @@ import type {
   CourseEdit,
   EnrolmentEdit,
   RegistrationEdit,
-  SettingsEdit,
 } from '@/lib/admin/schemas'
 import type { ActionState } from '@/lib/admin/types'
 import { sendPlaceConfirmedEmail } from '../email'
@@ -221,16 +220,6 @@ export async function updateCourse(me: AdminSession, v: z.output<typeof CourseEd
   const { error } = await db.from('academy_courses').update(fields).eq('id', id)
   if (error) return explain(error, 'The course wasn’t saved.')
   await logAction(me.email, 'update', 'academy_courses', id, changes(before, fields))
-  return { ok: true, message: 'Saved.' }
-}
-
-export async function updateSettings(me: AdminSession, v: z.output<typeof SettingsEdit>): Promise<ActionState> {
-  const db = admin()
-  const fields = { siwes_discount_percent: v.siwes_discount_percent, siwes_admin_fee_kobo: v.siwes_admin_fee }
-  const { data: before } = await db.from('academy_settings').select('*').eq('id', 1).maybeSingle()
-  const { error } = await db.from('academy_settings').upsert({ id: 1, ...fields })
-  if (error) return explain(error, 'The settings weren’t saved.')
-  await logAction(me.email, 'update', 'academy_settings', '1', changes(before ?? {}, fields))
   return { ok: true, message: 'Saved.' }
 }
 

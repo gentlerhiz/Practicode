@@ -79,6 +79,7 @@ export default async function EnrolmentsPage({ searchParams }: PageProps<'/code/
                 </td>
                 <td className={td}>
                   {courseName(e.course)}
+                  {e.free_course && <div className="text-xs text-ink-muted">+ {courseName(e.free_course)} (free)</div>}
                   {e.siwes && (
                     <span className="ml-1.5">
                       <Badge tone="violet">SIWES</Badge>

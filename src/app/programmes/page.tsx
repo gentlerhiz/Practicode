@@ -166,8 +166,8 @@ export default function ProgrammesPage() {
           <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-2">
             <h2 className="font-display text-[28px] leading-8 font-extrabold tracking-[-0.035em] tab:text-[34px] tab:leading-[38px]">Doing SIWES or IT?</h2>
             <p className="text-base leading-[26px] text-white/90">
-              Join one of our programmes for your industrial training with 20% off tuition, with your logbook signed every
-              week.
+              Join one of our programmes for your industrial training: pay for one course and choose an additional course
+              free, with your logbook signed every week.
             </p>
           </div>
           <Link

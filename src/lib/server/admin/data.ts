@@ -15,7 +15,6 @@ import type {
   Message,
   Registration,
   SessionRow,
-  Settings,
   WaitlistEntry,
 } from '@/lib/admin/types'
 import { admin } from '../supabase'
@@ -49,12 +48,6 @@ export async function listCourses(): Promise<Course[]> {
   const { data, error } = await admin().from('academy_courses').select('*').order('sort')
   fail('academy_courses', error)
   return (data ?? []) as Course[]
-}
-
-export async function getSettings(): Promise<Settings | null> {
-  const { data, error } = await admin().from('academy_settings').select('*').eq('id', 1).maybeSingle()
-  fail('academy_settings', error)
-  return data as Settings | null
 }
 
 type Page = { limit: number; offset: number } | 'all'

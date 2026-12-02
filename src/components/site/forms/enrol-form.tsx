@@ -2,14 +2,14 @@
 
 import { useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Award, BadgePercent, Landmark, MapPin, MessageCircle, Upload, Wallet } from 'lucide-react'
+import { ArrowRight, Award, Landmark, MapPin, MessageCircle, Upload, Wallet } from 'lucide-react'
 import { enrol } from '@/app/actions'
 import { Icon } from '@/components/ui/icon'
 import { Spinner } from '@/components/ui/spinner'
 import { Tile } from '@/components/ui/tile'
 import { liveProgrammes, programmeById } from '@/content/programmes'
 import { cn } from '@/lib/cn'
-import { LEVELS, naira, tuitionKobo, type Enrollable, type Pricing } from '@/lib/enrolment'
+import { LEVELS, naira, type Enrollable, type Pricing } from '@/lib/enrolment'
 import { toneVars } from '@/lib/tone'
 import { ErrorText, FormAlert, Honeypot, inputClass, labelClass, shrinkPhoto } from './form-bits'
 
@@ -48,6 +48,7 @@ export function EnrolForm({
   liveCourses: Enrollable[]
 }) {
   const [course, setCourse] = useState<Enrollable>(initialCourse)
+  const [freeCourse, setFreeCourse] = useState<Enrollable | ''>('')
   const [siwes, setSiwes] = useState(initialSiwes)
   const [method, setMethod] = useState<'paystack' | 'transfer'>(paystackOn ? 'paystack' : 'transfer')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -58,11 +59,11 @@ export function EnrolForm({
   const form = useRef<HTMLFormElement>(null)
 
   const courseFee = pricing.feeKobo[course]
-  const payKobo = tuitionKobo(courseFee, siwes, pricing.siwesPercent)
-  const fee = naira(payKobo)
-  const discountKobo = courseFee - payKobo
+  const fee = naira(courseFee)
   const options = liveProgrammes.filter((o) => liveCourses.includes(o.id as Enrollable))
+  const freeOptions = options.filter((o) => o.id !== course)
   const p = programmeById(course)
+  const freeProgramme = freeCourse ? programmeById(freeCourse) : null
   const err = (k: string) => errors[k]
   const aria = (k: string) => ({ 'aria-invalid': err(k) ? true : undefined, 'aria-describedby': err(k) ? `${k}-error` : undefined })
 
@@ -71,6 +72,7 @@ export function EnrolForm({
     const fd = new FormData(e.currentTarget)
     fd.set('course', course)
     fd.set('siwes', siwes ? 'yes' : 'no')
+    if (siwes && freeCourse) fd.set('freeCourse', freeCourse)
     fd.set('method', method)
     startTransition(async () => {
       for (const key of ['letter', 'receipt']) {
@@ -144,14 +146,18 @@ export function EnrolForm({
                 type="button"
                 role="radio"
                 aria-checked={course === o.id}
-                onClick={() => setCourse(o.id as Enrollable)}
+                onClick={() => {
+                const selected = o.id as Enrollable
+                setCourse(selected)
+                if (freeCourse === selected) setFreeCourse('')
+                }}
                 className={option(course === o.id)}
               >
                 <Tile icon={o.icon} tone={o.id} size={42} />
                 <span className="flex flex-col gap-0.5">
                   <span className="text-[15px] leading-[22px] font-semibold">{o.title}</span>
                   <span className="text-[13px] text-ink-muted">
-                    {o.meta.replace('Beginner · ', '')} · {naira(tuitionKobo(pricing.feeKobo[o.id as Enrollable], siwes, pricing.siwesPercent))}
+                    {o.meta.replace('Beginner · ', '')} · {naira(pricing.feeKobo[o.id as Enrollable])}
                   </span>
                 </span>
               </button>
@@ -194,10 +200,30 @@ export function EnrolForm({
           {siwes && (
             <div className="flex flex-col gap-4">
               <p className="flex items-center gap-3 rounded-[14px] bg-da-tint px-4 py-3 text-sm leading-[22px] text-da-text">
-                <Tile icon={BadgePercent} tone="da" size={32} />
-                SIWES and IT students get {pricing.siwesPercent}% off: for {p.title} you pay {naira(tuitionKobo(courseFee, true, pricing.siwesPercent))}. A{' '}
-                {naira(pricing.siwesAdminFeeKobo)} administrative fee is due on resumption.
+                <Tile icon={Award} tone="da" size={32} />
+                Pay {naira(courseFee)} for {p.title}, then choose one additional course at no extra tuition.
               </p>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="freeCourse" className={labelClass}>
+                  Choose your additional course (free)
+                </label>
+                <select
+                  id="freeCourse"
+                  name="freeCourse"
+                  value={freeCourse}
+                  onChange={(e) => setFreeCourse(e.target.value as Enrollable | '')}
+                  className={inputClass}
+                  {...aria('freeCourse')}
+                >
+                  <option value="">Choose a course</option>
+                  {freeOptions.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.title}
+                    </option>
+                  ))}
+                </select>
+                <ErrorText id="freeCourse" error={err('freeCourse')} />
+              </div>
               <div className="flex flex-wrap gap-4">
                 <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-1.5">
                   <label htmlFor="matric" className={labelClass}>
@@ -363,8 +389,8 @@ export function EnrolForm({
           </div>
           {siwes && (
             <div className="flex justify-between gap-3 text-[#2fe6b0]">
-              <dt>SIWES discount ({pricing.siwesPercent}%)</dt>
-              <dd>−{naira(discountKobo)}</dd>
+              <dt>Additional course (free)</dt>
+              <dd>{freeProgramme?.title ?? 'Choose below'}</dd>
             </div>
           )}
           <div className="flex items-baseline justify-between gap-3 border-t border-white/20 pt-3 text-base font-semibold">
@@ -372,7 +398,6 @@ export function EnrolForm({
             <dd className="font-display text-[28px] font-extrabold">{fee}</dd>
           </div>
         </dl>
-        {siwes && <p className="text-[13px] leading-5 text-white/80">Plus the {naira(pricing.siwesAdminFeeKobo)} administrative fee, due on resumption.</p>}
         <ul className="flex flex-col gap-2.5 border-t border-white/20 pt-4 text-[13px] leading-5">
           {[
             [MapPin, 'Onsite in Ibadan or live online'],

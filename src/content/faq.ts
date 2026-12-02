@@ -5,7 +5,7 @@ export type QA = { q: string; a: string }
 export type FaqTopic = { id: string; label: string; tone: Tone; icon: LucideIcon; items: QA[] }
 
 const online: QA = { q: 'Can I join online?', a: 'Yes. Every class runs onsite at our centre in Old Bodija, Ibadan, and live online at the same time.' }
-const cost: QA = { q: 'How much does a programme cost?', a: 'You’ll see the full fee on the enrolment form before you pay anything. SIWES and IT students get 20% off tuition.' }
+const cost: QA = { q: 'How much does a programme cost?', a: 'You’ll see the full fee on the enrolment form before you pay anything. SIWES and IT students pay for one course and choose an additional course free.' }
 const certificate: QA = { q: 'Do I get a certificate?', a: 'Yes. When you finish your programme and capstone project, you receive a PractiCode Academy certificate of completion.' }
 const siwesJoin: QA = { q: 'I’m on SIWES or IT. Can I join?', a: 'Yes. We host SIWES and IT students from computer science and related courses, and we review and sign your logbook every week.' }
 const selfPaced: QA = { q: 'Can I learn at my own pace instead?', a: 'Yes. Try PractiCode Learn, our self-paced platform. Module 1 of Front-End is free, and lessons run in your browser.' }
@@ -16,7 +16,7 @@ export const homeFaq: QA[] = [howEnrol, online, cost, certificate, siwesJoin, se
 export const siwesFaq: QA[] = [
   { q: 'Who can do SIWES with you?', a: 'Students on industrial training from computer science, software engineering, IT, computer engineering, cybersecurity, data science and related courses.' },
   { q: 'How long is the programme?', a: 'Three months, onsite at our centre in Old Bodija, Ibadan.' },
-  { q: 'What does it cost?', a: 'SIWES and IT students get 20% off tuition, plus a one-off administrative fee. You’ll see both amounts on the enrolment form.' },
+  { q: 'What does it cost?', a: 'Pay the full fee for one course and choose an additional course at no extra tuition. There is no administrative fee.' },
   { q: 'Do you sign logbooks?', a: 'Yes. Submit your logbook every week and we review your entries before signing them.' },
   { q: 'Do I need my own laptop?', a: 'A laptop is strongly recommended, so you can practise between classes and keep your projects.' },
 ]

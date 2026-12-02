@@ -22,8 +22,6 @@ export type Cohort = {
 
 export type Course = { id: CourseId; title: string; fee_kobo: number | null; live: boolean; sort: number }
 
-export type Settings = { id: number; siwes_discount_percent: number; siwes_admin_fee_kobo: number }
-
 export type Registration = {
   id: string
   created_at: string
@@ -50,6 +48,7 @@ export type Enrolment = {
   full_name: string
   whatsapp: string
   course: string
+  free_course: string | null
   siwes: boolean
   matric_number: string | null
   level: string | null

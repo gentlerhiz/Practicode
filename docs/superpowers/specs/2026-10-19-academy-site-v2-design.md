@@ -60,7 +60,7 @@ Old routes redirect permanently:
 
 - **Fees** appear only on `/enrol` and the enrolment confirmations.
   - Every programme costs ₦80,000.
-  - SIWES and IT students pay ₦40,000, plus a ₦10,000 administrative fee due on resumption. The admin fee is not charged online.
+  - SIWES and IT students pay the full fee for one course and choose an additional course at no extra tuition. No administrative fee applies.
   - The server works out the amount; it never takes it from the browser.
 - **Dates:** no cohort start dates anywhere. Use "Enrolling now".
 - **Glows:** no glow shadows on cards, tiles or pills. Only the code panels keep a glow.

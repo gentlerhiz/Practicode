@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { csvCell, toCsv } from './csv'
 import { label, nairaToKobo, waLink, waNumber } from './format'
-import { CodeEntry, EnrolmentEdit, filterQuery, RegistrationFilter, searchTerm, SettingsEdit } from './schemas'
+import { CodeEntry, EnrolmentEdit, filterQuery, RegistrationFilter, searchTerm } from './schemas'
 import {
   codeUsable,
   CODE_TTL_MS,
@@ -193,10 +193,12 @@ describe('input schemas', () => {
     expect(parsed.amount).toBe(12_000_000)
     expect(parsed.siwes).toBe(false)
     expect(parsed.paid_amount).toBeNull()
+    expect(parsed.free_course).toBeNull()
     expect(EnrolmentEdit.safeParse({ ...ok, course: 'ai' }).success).toBe(false)
     expect(EnrolmentEdit.safeParse({ ...ok, amount: '0' }).success).toBe(false)
     expect(EnrolmentEdit.safeParse({ ...ok, full_name: 'A' }).success).toBe(false)
-    expect(SettingsEdit.parse({ siwes_discount_percent: '20', siwes_admin_fee: '10000' })).toEqual({ siwes_discount_percent: 20, siwes_admin_fee: 1_000_000 })
-    expect(SettingsEdit.safeParse({ siwes_discount_percent: '101', siwes_admin_fee: '0' }).success).toBe(false)
+    expect(EnrolmentEdit.parse({ ...ok, siwes: 'on', free_course: 'da' }).free_course).toBe('da')
+    expect(EnrolmentEdit.safeParse({ ...ok, siwes: 'on', free_course: 'fe' }).success).toBe(false)
+    expect(EnrolmentEdit.safeParse({ ...ok, free_course: 'da' }).success).toBe(false)
   })
 })

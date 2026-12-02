@@ -10,7 +10,6 @@ import {
   newReference,
   RegisterFields,
   sniffUpload,
-  tuitionKobo,
   UPLOAD_MAX_BYTES,
   WaitlistFields,
 } from '@/lib/enrolment'
@@ -72,6 +71,8 @@ export async function enrol(fd: FormData): Promise<FormResult> {
     return { ok: false, errors: {}, message: 'Enrolment isn’t open right now. You can register free for the next cohort, or message us on WhatsApp.' }
   }
   if (!catalogue.live.includes(v.course)) return { ok: false, errors: { course: 'That course isn’t open for enrolment right now.' } }
+  if (v.siwes && !v.freeCourse) return { ok: false, errors: { freeCourse: 'Choose your free additional course.' } }
+  if (v.freeCourse && !catalogue.live.includes(v.freeCourse)) return { ok: false, errors: { freeCourse: 'That course isn’t open for enrolment right now.' } }
 
   const method = v.method === 'paystack' && !paystackEnabled() ? null : v.method
   if (!method) return { ok: false, errors: { method: 'Online payment isn’t available right now. Choose bank transfer.' } }
@@ -93,7 +94,7 @@ export async function enrol(fd: FormData): Promise<FormResult> {
     const receipt = method === 'transfer' ? await upload(receiptFile, `${id}/receipt`) : {}
     if (receipt.error) return { ok: false, errors: { receipt: receipt.error } }
 
-    const amount = tuitionKobo(catalogue.pricing.feeKobo[v.course], v.siwes, catalogue.pricing.siwesPercent)
+    const amount = catalogue.pricing.feeKobo[v.course]
     const reference = method === 'paystack' ? newReference((n) => randomBytes(n)) : null
     const row = {
       id,
@@ -101,6 +102,7 @@ export async function enrol(fd: FormData): Promise<FormResult> {
       full_name: v.fullName,
       whatsapp: v.whatsapp,
       course: v.course,
+      free_course: v.siwes ? (v.freeCourse ?? null) : null,
       cohort_id: cohort.id,
       siwes: v.siwes,
       matric_number: v.siwes ? (v.matric ?? null) : null,
@@ -127,6 +129,7 @@ export async function enrol(fd: FormData): Promise<FormResult> {
       callbackUrl: `${await origin()}/enrol/confirmed`,
       enrolmentId: id,
       course: v.course,
+      freeCourse: v.siwes ? (v.freeCourse ?? null) : null,
     })
     return { ok: true, redirect: url }
   } catch (error) {
