@@ -8,12 +8,12 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { Icon } from '@/components/ui/icon'
 import { Section } from '@/components/ui/section'
 import { Tile } from '@/components/ui/tile'
-import { findPost, formatDate, posts } from '@/content/blog'
+import { findPost, formatDate, publishedPosts } from '@/content/blog'
 import { articleLd, breadcrumbLd, pageMeta } from '@/lib/seo'
 import { absoluteUrl, site } from '@/lib/site'
 
 export const dynamicParams = false
-export const generateStaticParams = () => posts.map((p) => ({ slug: p.slug }))
+export const generateStaticParams = () => publishedPosts.map((p) => ({ slug: p.slug }))
 
 export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
   const post = findPost((await params).slug)
@@ -32,7 +32,7 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
     { short: 'in', label: 'Share on LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
   ]
   const toc = post.body.filter((b) => b.type === 'h2')
-  const others = posts.filter((p) => p.slug !== post.slug).slice(0, 3)
+  const others = publishedPosts.filter((p) => p.slug !== post.slug).slice(0, 3)
 
   return (
     <>

@@ -4,6 +4,7 @@ export type Block = { type: 'p'; text: string } | { type: 'h2'; text: string; id
 
 export type Post = {
   slug: string
+  published: boolean
   title: string
   excerpt: string
   /** ISO date the post went up. */
@@ -15,10 +16,11 @@ export type Post = {
   body: Block[]
 }
 
-/** Newest first. Add posts here; each gets its own page at /blog/[slug]. */
+/** Newest first. Unpublished posts stay out of listings, routes and the sitemap. */
 export const posts: Post[] = [
   {
     slug: 'community-partner-muslim-tech-expo-4',
+    published: false,
     title: 'We’re a Community Partner of Muslim Tech Expo 4.0',
     excerpt:
       'Muslim Tech Expo 4.0 took place at Zone Tech Park, Gbagada, on 18 October 2026, with the theme “Evolving Our Tech, Preserving Our Values”. Here’s why we support it.',
@@ -44,6 +46,7 @@ export const posts: Post[] = [
   },
   {
     slug: 'devfest-2026-google-developer-groups',
+    published: false,
     title: 'We’re partnering with Google Developer Groups for DevFest 2026',
     excerpt:
       'PractiCode Academy is a partner of DevFest 2026, the developer festival run by Google Developer Groups. Here’s what DevFest is and why it matters for our students.',
@@ -69,7 +72,9 @@ export const posts: Post[] = [
   },
 ]
 
-export const findPost = (slug: string) => posts.find((p) => p.slug === slug)
+export const publishedPosts = posts.filter((post) => post.published)
+
+export const findPost = (slug: string) => publishedPosts.find((p) => p.slug === slug)
 
 export const formatDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })

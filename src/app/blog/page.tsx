@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { Icon } from '@/components/ui/icon'
 import { Section } from '@/components/ui/section'
 import { Tile } from '@/components/ui/tile'
-import { formatDate, posts } from '@/content/blog'
+import { formatDate, publishedPosts } from '@/content/blog'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
@@ -29,7 +29,7 @@ function TeamAvatar({ size = 32 }: { size?: number }) {
 }
 
 export default function BlogPage() {
-  const [featured, ...rest] = posts
+  const [featured, ...rest] = publishedPosts
   return (
     <>
       <section className="relative overflow-hidden">
